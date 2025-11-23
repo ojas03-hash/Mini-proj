@@ -98,20 +98,7 @@ Simple projects application of theory in code
   <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white&labelColor=212121&color=181717" alt="GitHub" height="25" />
   <img src="https://img.shields.io/badge/VS_Code-007ACC?style=flat-square&logo=visual-studio-code&logoColor=white&labelColor=212121&color=007ACC" alt="VS Code" height="25" />
   <img src="https://img.shields.io/badge/Android%20Studio-3DDC84?style=flat-square&logo=android-studio&logoColor=white&labelColor=212121&color=3DDC84" alt="Android Studio" height="25" />
-</p>
 
----
-
-## 📊 GITHUB STATS
-
-🔗 <a href="#"></a>
-
-<div align="center">
-  ![Ojas Tripathi's GitHub Stats](https://github-readme-stats.vercel.app/api?username=YOUR_USERNAME&show_icons=true&theme=radical&hide_border=true&count_private=true&line_height=25)
-  ![Most Used Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=YOUR_USERNAME&layout=compact&theme=radical&hide_border=true&card_width=320)
-</div>
-
----
 
 ## 📞 CONNECT WITH ME
 
