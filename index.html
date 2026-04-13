@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PeerPulse Platform Workflow</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&family=Epilogue:wght@700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-surface-dim text-on-surface font-body selection:bg-primary-container/30">
+
+
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════ -->
+<aside class="h-screen w-64 fixed left-0 top-0 z-40 bg-[#0d0d18] flex flex-col py-6 border-r border-outline-variant/10">
+  <div class="px-8 mb-8">
+    <h1 class="font-['Syne'] font-extrabold text-[#d0bcff] text-2xl tracking-tighter cursor-pointer" onclick="Toast.show('PeerPulse v2.4.1','info')">PeerPulse</h1>
+    <div class="mt-4 flex items-center gap-3" id="sidebar-user">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <nav id="sidebar-nav" class="flex-grow space-y-1 overflow-y-auto">
+    <!-- rendered by JS -->
+  </nav>
+
+  <div class="px-6 py-4">
+    <button onclick="AuthService.switchRole()"
+      class="w-full py-3 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary rounded-xl text-sm font-bold transition-all active:scale-95 flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined text-sm">swap_horiz</span>
+      Switch Role
+    </button>
+  </div>
+
+  <div class="mt-auto border-t border-outline-variant/10 pt-4">
+    <a class="flex items-center text-slate-500 py-3 px-6 hover:text-slate-300 transition-all duration-200 cursor-pointer"
+       onclick="Modal.open(()=>`<div class='p-6'><h3 class='font-headline text-xl mb-4 text-primary'>Support</h3><p class='text-sm text-slate-400'>Contact: support@peerpulse.io<br/>Docs: docs.peerpulse.io<br/>Status: status.peerpulse.io</p><button onclick='Modal.close()' class='mt-4 px-4 py-2 bg-primary/20 text-primary rounded-lg text-sm'>Close</button></div>`)">
+      <span class="material-symbols-outlined mr-3">help</span>
+      <span class="font-medium text-sm">Support</span>
+    </a>
+    <a class="flex items-center text-slate-500 py-3 px-6 hover:text-error transition-all duration-200 cursor-pointer"
+       onclick="if(confirm('Log out?')){ Toast.show('Logging out...','error'); }">
+      <span class="material-symbols-outlined mr-3">logout</span>
+      <span class="font-medium text-sm">Logout</span>
+    </a>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════ -->
+<main class="ml-64 min-h-screen">
+
+  <!-- TOP BAR -->
+  <header class="fixed top-0 right-0 left-64 z-50 bg-[#12121e]/80 backdrop-blur-xl flex justify-between items-center px-8 py-4 shadow-[0_0_15px_rgba(208,188,255,0.06)]">
+    <h2 class="font-['Syne'] font-bold tracking-tight text-xl text-[#d0bcff]">PeerPulse Platform Workflow</h2>
+
+    <div class="flex items-center gap-4">
+      <!-- Stat chips -->
+      <div id="header-stats" class="flex items-center gap-2"></div>
+
+      <!-- Search -->
+      <div class="relative flex items-center bg-[#1b1a26] rounded-full px-4 py-2 border border-outline-variant/10">
+        <span class="material-symbols-outlined text-slate-400 text-sm mr-2">search</span>
+        <input id="search-input" class="bg-transparent border-none outline-none text-xs text-on-surface placeholder:text-slate-500 w-40 p-0"
+               placeholder="Search architecture..." type="text"
+               oninput="UI.renderSearchResults(SearchService.query(this.value))"
+               onfocus="UI.renderSearchResults(SearchService.query(this.value))"
+               onblur="setTimeout(()=>{const el=document.getElementById('search-results');if(el)el.style.display='none'},200)"/>
+        <div id="search-results" class="absolute top-full left-0 right-0 mt-2 bg-[#1b1a26] border border-outline-variant/20 rounded-xl overflow-hidden z-50 shadow-xl" style="display:none"></div>
+      </div>
+
+      <!-- Notif -->
+      <button class="text-slate-400 hover:text-[#d0bcff] transition-colors relative has-tooltip"
+              onclick="document.getElementById('notif-panel').classList.toggle('hidden')">
+        <span class="material-symbols-outlined">notifications</span>
+        <span id="notif-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-secondary rounded-full flex items-center justify-center text-[9px] font-bold text-on-secondary">
+          <span id="notif-count">0</span>
+        </span>
+        <span class="tooltip">Notifications</span>
+      </button>
+
+      <!-- Settings -->
+      <button class="text-slate-400 hover:text-[#d0bcff] transition-colors has-tooltip"
+              onclick="Modal.open(()=>`<div class='p-6 min-w-[300px]'><h3 class='font-headline text-xl mb-4 text-primary'>Settings</h3><div class='space-y-3 text-sm'><label class='flex items-center justify-between'><span class='text-slate-400'>Dark Mode</span><input type='checkbox' checked disabled class='accent-violet-500'/></label><label class='flex items-center justify-between'><span class='text-slate-400'>Notifications</span><input type='checkbox' checked class='accent-violet-500'/></label><label class='flex items-center justify-between'><span class='text-slate-400'>Animations</span><input type='checkbox' checked class='accent-violet-500'/></label></div><button onclick='Modal.close()' class='mt-6 w-full py-2 bg-primary/20 text-primary rounded-xl text-sm font-bold'>Save</button></div>`)">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="tooltip">Settings</span>
+      </button>
+
+      <!-- Avatar -->
+      <div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden border border-primary/20 cursor-pointer has-tooltip"
+           onclick="Modal.open(()=>`<div class='p-6 min-w-[280px] text-center'><div class='w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center mx-auto mb-3'><span class='material-symbols-outlined text-primary text-3xl'>person</span></div><p class='font-headline text-lg text-primary'>${Store.get('user').name}</p><p class='text-xs text-slate-500 mt-1'>Level ${Store.get('user').level} · ${Store.get('user').role}</p><div class='mt-4 grid grid-cols-2 gap-3 text-left text-xs'><div class='bg-surface-container-low rounded-lg p-3'><p class='text-slate-500'>XP</p><p class='font-bold text-secondary'>${Store.get('user').xp.toLocaleString()}</p></div><div class='bg-surface-container-low rounded-lg p-3'><p class='text-slate-500'>Coins</p><p class='font-bold text-tertiary'>${Store.get('user').pulscoins}</p></div></div><button onclick='Modal.close()' class='mt-4 w-full py-2 bg-primary/10 text-primary rounded-xl text-sm'>Close</button></div>`)">
+        <div class="w-full h-full flex items-center justify-center bg-primary/20 text-primary font-bold text-xs">LS</div>
+        <span class="tooltip">Profile</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Panel -->
+  <div id="notif-panel" class="fixed top-16 right-8 z-50 w-80 bg-surface-container border border-outline-variant/20 rounded-2xl shadow-2xl hidden">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-outline-variant/10">
+      <span class="text-sm font-bold">Notifications</span>
+      <button onclick="NotifService.markAllRead()" class="text-[10px] text-primary hover:underline">Mark all read</button>
+    </div>
+    <div id="notif-list" class="p-3 space-y-1 max-h-72 overflow-y-auto"></div>
+    <div class="px-4 py-3 border-t border-outline-variant/10 text-center">
+      <button onclick="document.getElementById('notif-panel').classList.add('hidden')" class="text-xs text-slate-500 hover:text-slate-300">Close</button>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <div class="pt-24 pb-12 px-8 max-w-[1440px] mx-auto">
+
+    <!-- Hero -->
+    <div class="mb-12">
+      <div class="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-widest mb-4">
+        Technical Blueprint v2.4
+      </div>
+      <h3 class="font-['Syne'] text-4xl lg:text-5xl font-extrabold tracking-tight mb-4 text-on-surface">
+        Ecosystem <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary-fixed-dim">Infrastructure</span>
+      </h3>
+      <p class="text-on-surface-variant max-w-2xl text-lg leading-relaxed">
+        A comprehensive visualization of the PeerPulse multi-modal educational architecture, designed to provide seamless learning and teaching experiences with built-in accessibility.
+      </p>
+      <!-- Quick actions -->
+      <div class="flex flex-wrap gap-3 mt-6">
+        <button onclick="FlowEngine.advanceFlow()" class="flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary rounded-xl text-sm font-bold transition-all active:scale-95">
+          <span class="material-symbols-outlined text-sm">skip_next</span> Advance Flow
+        </button>
+        <button onclick="XPEngine.award(25,'Manual trigger')" class="flex items-center gap-2 px-4 py-2 bg-secondary/10 hover:bg-secondary/20 border border-secondary/30 text-secondary rounded-xl text-sm font-bold transition-all active:scale-95">
+          <span class="material-symbols-outlined text-sm">bolt</span> +25 XP
+        </button>
+        <button onclick="NotifService.add('New learner joined!','person_add')" class="flex items-center gap-2 px-4 py-2 bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/20 text-on-surface rounded-xl text-sm font-bold transition-all active:scale-95">
+          <span class="material-symbols-outlined text-sm">notifications_active</span> Trigger Alert
+        </button>
+      </div>
+    </div>
+
+    <!-- Asymmetric Grid -->
+    <div class="asymmetric-grid">
+
+      <!-- LEFT COLUMN -->
+      <div class="space-y-6">
+
+        <!-- Learner Journey -->
+        <section id="learner-section" class="bg-surface-container rounded-[2rem] p-8 border border-outline-variant/10 digital-aura-glow relative overflow-hidden">
+          <div class="absolute top-0 right-0 p-8 opacity-10">
+            <span class="material-symbols-outlined text-9xl">school</span>
+          </div>
+          <div class="flex items-center justify-between gap-3 mb-8">
+            <div class="flex items-center gap-3">
+              <div class="p-2 bg-primary/20 rounded-lg">
+                <span class="material-symbols-outlined text-primary">person_search</span>
+              </div>
+              <h4 class="font-['Syne'] text-xl font-bold">The Learner Journey</h4>
+            </div>
+            <button onclick="FlowEngine.advanceFlow()" class="text-[10px] text-primary hover:underline uppercase tracking-widest">Advance →</button>
+          </div>
+
+          <!-- Flow Row 1 -->
+          <div id="learner-row1" class="grid grid-cols-2 md:grid-cols-4 gap-4 relative"></div>
+
+          <div class="col-span-4 flex justify-center py-4">
+            <span class="material-symbols-outlined text-primary-container animate-pulse">south</span>
+          </div>
+
+          <!-- Flow Row 2 -->
+          <div id="learner-row2" class="grid grid-cols-2 md:grid-cols-4 gap-4 relative"></div>
+        </section>
+
+        <!-- Teacher Journey -->
+        <section id="teacher-section" class="bg-surface-container rounded-[2rem] p-8 border border-outline-variant/10 relative">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="p-2 bg-tertiary/20 rounded-lg">
+              <span class="material-symbols-outlined text-tertiary">co_present</span>
+            </div>
+            <h4 class="font-['Syne'] text-xl font-bold">The Teacher Journey</h4>
+          </div>
+
+          <!-- Teacher steps -->
+          <div class="flex flex-wrap gap-4 items-center">
+            <div onclick="Toast.show('Role switched!','info')" class="flow-node flex-1 min-w-[140px] p-4 rounded-2xl bg-surface-container-low text-center border border-tertiary/20 cursor-pointer hover:border-tertiary/40">
+              <span class="material-symbols-outlined text-tertiary mb-2">sync_alt</span>
+              <p class="text-xs font-semibold">Switch Role</p>
+            </div>
+            <span class="material-symbols-outlined text-slate-600 hidden md:block">arrow_forward</span>
+            <div onclick="Toast.show('Teacher panel unlocked','info')" class="flow-node flex-1 min-w-[140px] p-4 rounded-2xl bg-surface-container-low text-center border border-outline-variant/5">
+              <span class="material-symbols-outlined text-tertiary mb-2">dashboard</span>
+              <p class="text-xs font-semibold">Panel Access</p>
+            </div>
+            <span class="material-symbols-outlined text-slate-600 hidden md:block">arrow_forward</span>
+
+            <!-- Upload Zone -->
+            <div id="upload-zone"
+              class="drag-zone flow-node flex-1 min-w-[140px] p-4 rounded-2xl bg-surface-container-high border-2 border-dashed border-tertiary/40 text-center cursor-pointer hover:border-tertiary/70 transition-colors"
+              onclick="document.getElementById('file-input').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="event.preventDefault();this.classList.remove('drag-over');[...event.dataTransfer.files].forEach(f=>UploadService.process(f))">
+              <span class="material-symbols-outlined text-tertiary mb-2">cloud_upload</span>
+              <p class="text-xs font-semibold">Upload Hub</p>
+              <p class="text-[10px] text-slate-500 mt-1">Drop or click</p>
+            </div>
+            <input id="file-input" type="file" multiple accept="video/*,image/*,.pdf,.ppt,.pptx,.doc,.docx" class="hidden"
+                   onchange="[...this.files].forEach(f=>UploadService.process(f));this.value=''"/>
+          </div>
+
+          <!-- Upload list -->
+          <div id="upload-list"></div>
+
+          <!-- AI Processing -->
+          <div class="mt-6 p-6 rounded-2xl bg-surface-container-lowest/50 border border-outline-variant/10">
+            <div class="flex items-center justify-between mb-4">
+              <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">AI Auto-Processing</p>
+              <div class="px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary text-[10px] font-bold animate-pulse">SYSTEM ACTIVE</div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center gap-3">
+                <span class="text-[10px] text-slate-500 w-16">Captions</span>
+                <div class="prog-bar flex-1"><div id="ai-prog-captions" class="prog-fill bg-secondary" style="width:78%"></div></div>
+                <span class="text-[10px] text-secondary" id="ai-val-captions">78%</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-[10px] text-slate-500 w-16">Localize</span>
+                <div class="prog-bar flex-1"><div id="ai-prog-localize" class="prog-fill bg-secondary" style="width:55%"></div></div>
+                <span class="text-[10px] text-secondary">55%</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-[10px] text-slate-500 w-16">Mod Check</span>
+                <div class="prog-bar flex-1"><div id="ai-prog-modcheck" class="prog-fill bg-primary" style="width:100%"></div></div>
+                <span class="text-[10px] text-primary">✓</span>
+              </div>
+            </div>
+            <div class="mt-4 flex items-center gap-4 text-[11px] text-slate-300">
+              <div class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">closed_caption</span> Captions</div>
+              <div class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">g_translate</span> Localize</div>
+              <div class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span> Mod Check</div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-end gap-3">
+            <button onclick="Toast.show('Going live!','success')" class="flex items-center gap-2 bg-tertiary-container/10 border border-tertiary/20 px-4 py-2 rounded-xl hover:bg-tertiary/10 transition-colors">
+              <span class="material-symbols-outlined text-tertiary text-sm" style="font-variation-settings:'FILL' 1">podium</span>
+              <span class="text-xs font-bold text-tertiary">Live Status</span>
+            </button>
+            <button onclick="XPEngine.awardCoins(25)" class="flex items-center gap-2 bg-secondary-container/10 border border-secondary/20 px-4 py-2 rounded-xl hover:bg-secondary/10 transition-colors">
+              <span class="material-symbols-outlined text-secondary text-sm" style="font-variation-settings:'FILL' 1">paid</span>
+              <span class="text-xs font-bold text-secondary">Token Rewards</span>
+            </button>
+          </div>
+        </section>
+
+      </div><!-- /LEFT -->
+
+      <!-- RIGHT COLUMN -->
+      <div class="space-y-6">
+
+        <!-- Core Loop -->
+        <section class="bg-surface-container-high rounded-[2rem] p-8 border border-outline-variant/10 text-center flex flex-col items-center justify-center min-h-[400px]">
+          <h4 class="font-['Syne'] text-xl font-bold mb-10">The Core PeerPulse Loop</h4>
+          <div class="relative w-64 h-64 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border border-primary/20" style="animation: spin-slow 20s linear infinite"></div>
+            <div class="absolute inset-4 rounded-full border border-secondary/10" style="animation: spin-slow-reverse 30s linear infinite"></div>
+
+            <div id="loop-learn" class="absolute top-0 transform -translate-y-1/2 flex flex-col items-center group cursor-pointer transition-opacity duration-500"
+                 onclick="FlowEngine.activateNode('lesson')">
+              <div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center border border-primary text-primary shadow-[0_0_20px_rgba(208,188,255,0.3)] z-10 hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">school</span>
+              </div>
+              <p class="mt-2 text-[10px] font-bold uppercase tracking-widest text-on-surface">Learn</p>
+            </div>
+
+            <div id="loop-play" class="absolute right-0 transform translate-x-1/2 flex flex-col items-center cursor-pointer transition-opacity duration-500"
+                 onclick="FlowEngine.activateNode('funzone')">
+              <div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center border border-secondary text-secondary z-10 hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">sports_esports</span>
+              </div>
+              <p class="mt-2 text-[10px] font-bold uppercase tracking-widest text-on-surface">Play</p>
+            </div>
+
+            <div id="loop-teach" class="absolute bottom-0 transform translate-y-1/2 flex flex-col items-center cursor-pointer transition-opacity duration-500"
+                 onclick="AuthService.switchRole()">
+              <div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center border border-tertiary text-tertiary z-10 hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">history_edu</span>
+              </div>
+              <p class="mt-2 text-[10px] font-bold uppercase tracking-widest text-on-surface">Teach</p>
+            </div>
+
+            <div id="loop-grow" class="absolute left-0 transform -translate-x-1/2 flex flex-col items-center cursor-pointer transition-opacity duration-500"
+                 onclick="XPEngine.award(10,'Grow clicked')">
+              <div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center border border-primary-container text-primary-container z-10 hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">monitoring</span>
+              </div>
+              <p class="mt-2 text-[10px] font-bold uppercase tracking-widest text-on-surface">Grow</p>
+            </div>
+
+            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-primary/30 to-secondary/30 blur-2xl animate-pulse"></div>
+            <span class="absolute material-symbols-outlined text-4xl text-white font-bold opacity-50" style="animation:shimmer 3s ease infinite">all_inclusive</span>
+          </div>
+          <p class="mt-12 text-xs text-slate-400 italic">Self-sustaining ecosystem loop · 94% retention</p>
+          <p class="text-[10px] text-slate-600 mt-1">Click any node to interact</p>
+        </section>
+
+        <!-- Accessibility -->
+        <section class="bg-surface-container rounded-[2rem] p-8 border border-outline-variant/10">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="p-2 bg-secondary/20 rounded-lg">
+              <span class="material-symbols-outlined text-secondary">accessibility</span>
+            </div>
+            <h4 class="font-['Syne'] text-xl font-bold">Inclusive Infrastructure</h4>
+          </div>
+          <div class="space-y-4" id="accessibility-section">
+            <div class="p-4 rounded-2xl bg-surface-container-low border-l-4 border-primary cursor-pointer hover:bg-surface-container transition-colors"
+                 onclick="Toast.show('TTS engine active — WCAG 2.2 compliant','info')">
+              <div class="flex justify-between items-start mb-2">
+                <span class="text-[10px] font-bold uppercase text-primary">Visual Support</span>
+                <span class="material-symbols-outlined text-primary text-sm">visibility</span>
+              </div>
+              <p class="text-xs text-on-surface-variant">Real-time Text-to-Speech (TTS) engine & Braille-ready metadata exports.</p>
+              <div class="mt-2 flex gap-2">
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-primary/10 text-primary">TTS Active</span>
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-primary/10 text-primary">WCAG 2.2</span>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-surface-container-low border-l-4 border-secondary cursor-pointer hover:bg-surface-container transition-colors"
+                 onclick="Toast.show('Haptic sync enabled — 23 languages supported','info')">
+              <div class="flex justify-between items-start mb-2">
+                <span class="text-[10px] font-bold uppercase text-secondary">Auditory Support</span>
+                <span class="material-symbols-outlined text-secondary text-sm">hearing</span>
+              </div>
+              <p class="text-xs text-on-surface-variant">Live Haptic-Sync captions and Visual Tone-Indicator overlays.</p>
+              <div class="mt-2 flex gap-2">
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">23 Languages</span>
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">Haptic Sync</span>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-surface-container-low border-l-4 border-tertiary cursor-pointer hover:bg-surface-container transition-colors"
+                 onclick="Toast.show('Voice command mode ready — eye-tracking calibrated','info')">
+              <div class="flex justify-between items-start mb-2">
+                <span class="text-[10px] font-bold uppercase text-tertiary">Motor Support</span>
+                <span class="material-symbols-outlined text-tertiary text-sm">swipe</span>
+              </div>
+              <p class="text-xs text-on-surface-variant">Full Voice-Command navigation and adaptive eye-tracking focus states.</p>
+              <div class="mt-2 flex gap-2">
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-tertiary/10 text-tertiary">Voice Nav</span>
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-tertiary/10 text-tertiary">Eye Track</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /RIGHT -->
+    </div><!-- /asymmetric-grid -->
+
+    <!-- Screen Nodes -->
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="p-6 rounded-3xl bg-surface-container-highest border border-outline-variant/10 flex flex-col gap-4 hover:border-primary/20 transition-colors cursor-pointer"
+           onclick="Modal.open(()=>`<div class='p-6 min-w-[320px]'><p class='text-[10px] text-slate-500 mb-1'>SCREEN_3</p><h3 class='font-headline text-xl mb-3 text-primary'>Auth & Onboard</h3><p class='text-sm text-slate-400 leading-relaxed'>Handles user registration, SSO login, role assignment, and onboarding tutorial flow. Supports Google, Microsoft, and email auth.</p><div class='mt-4 space-y-2 text-xs'><div class='flex justify-between'><span class='text-slate-500'>Active sessions</span><span class='text-secondary font-bold'>1,247</span></div><div class='flex justify-between'><span class='text-slate-500'>Completion rate</span><span class='text-secondary font-bold'>94.2%</span></div><div class='flex justify-between'><span class='text-slate-500'>Avg. time</span><span class='text-secondary font-bold'>3m 12s</span></div></div><button onclick='Modal.close()' class='mt-4 w-full py-2 bg-primary/10 text-primary rounded-xl text-sm font-bold'>Close</button></div>`)">
+        <span class="text-[10px] font-bold text-slate-500">ID: SCREEN_3</span>
+        <h5 class="font-['Syne'] font-bold">Auth &amp; Onboard</h5>
+        <div class="w-full aspect-video rounded-xl bg-surface-dim overflow-hidden relative group">
+          <div class="w-full h-full bg-gradient-to-br from-primary/20 to-surface-container-high flex items-center justify-center">
+            <span class="material-symbols-outlined text-4xl text-primary/40" style="font-variation-settings:'FILL' 1">lock</span>
+          </div>
+          <div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span class="material-symbols-outlined text-white">open_in_new</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <span class="text-[9px] px-2 py-1 rounded-full bg-secondary/10 text-secondary">1,247 active</span>
+          <span class="text-[9px] px-2 py-1 rounded-full bg-primary/10 text-primary">94% complete</span>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-surface-container-highest border border-outline-variant/10 flex flex-col gap-4 hover:border-primary/20 transition-colors cursor-pointer"
+           onclick="Modal.open(()=>`<div class='p-6 min-w-[320px]'><p class='text-[10px] text-slate-500 mb-1'>SCREEN_7</p><h3 class='font-headline text-xl mb-3 text-primary'>Curriculum Hub</h3><p class='text-sm text-slate-400 leading-relaxed'>Central library of all course content. Supports videos, PDFs, interactive quizzes, and live sessions. Integrated with AI tagging.</p><div class='mt-4 space-y-2 text-xs'><div class='flex justify-between'><span class='text-slate-500'>Total courses</span><span class='text-secondary font-bold'>342</span></div><div class='flex justify-between'><span class='text-slate-500'>Avg. rating</span><span class='text-secondary font-bold'>4.7 / 5</span></div><div class='flex justify-between'><span class='text-slate-500'>Weekly views</span><span class='text-secondary font-bold'>28,400</span></div></div><button onclick='Modal.close()' class='mt-4 w-full py-2 bg-primary/10 text-primary rounded-xl text-sm font-bold'>Close</button></div>`)">
+        <span class="text-[10px] font-bold text-slate-500">ID: SCREEN_7</span>
+        <h5 class="font-['Syne'] font-bold">Curriculum Hub</h5>
+        <div class="w-full aspect-video rounded-xl bg-surface-dim overflow-hidden relative group">
+          <div class="w-full h-full bg-gradient-to-br from-secondary/20 to-surface-container-high flex items-center justify-center">
+            <span class="material-symbols-outlined text-4xl text-secondary/40" style="font-variation-settings:'FILL' 1">menu_book</span>
+          </div>
+          <div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span class="material-symbols-outlined text-white">open_in_new</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <span class="text-[9px] px-2 py-1 rounded-full bg-secondary/10 text-secondary">342 courses</span>
+          <span class="text-[9px] px-2 py-1 rounded-full bg-primary/10 text-primary">4.7★ rated</span>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-surface-container-highest border border-outline-variant/10 flex flex-col gap-4 hover:border-primary/20 transition-colors cursor-pointer"
+           onclick="Modal.open(()=>`<div class='p-6 min-w-[320px]'><p class='text-[10px] text-slate-500 mb-1'>SCREEN_6</p><h3 class='font-headline text-xl mb-3 text-primary'>The Fun Zone</h3><p class='text-sm text-slate-400 leading-relaxed'>Gamified learning hub featuring quizzes, peer battles, leaderboards, and daily challenges. Earns PulseCoins and XP.</p><div class='mt-4 space-y-2 text-xs'><div class='flex justify-between'><span class='text-slate-500'>Games available</span><span class='text-secondary font-bold'>47</span></div><div class='flex justify-between'><span class='text-slate-500'>Daily players</span><span class='text-secondary font-bold'>4,210</span></div><div class='flex justify-between'><span class='text-slate-500'>Top earner XP</span><span class='text-secondary font-bold'>9,820</span></div></div><button onclick='Modal.close()' class='mt-4 w-full py-2 bg-primary/10 text-primary rounded-xl text-sm font-bold'>Close</button></div>`)">
+        <span class="text-[10px] font-bold text-slate-500">ID: SCREEN_6</span>
+        <h5 class="font-['Syne'] font-bold">The Fun Zone</h5>
+        <div class="w-full aspect-video rounded-xl bg-surface-dim overflow-hidden relative group">
+          <div class="w-full h-full bg-gradient-to-br from-tertiary/20 to-surface-container-high flex items-center justify-center">
+            <span class="material-symbols-outlined text-4xl text-tertiary/40" style="font-variation-settings:'FILL' 1">sports_esports</span>
+          </div>
+          <div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span class="material-symbols-outlined text-white">open_in_new</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <span class="text-[9px] px-2 py-1 rounded-full bg-tertiary/10 text-tertiary">47 games</span>
+          <span class="text-[9px] px-2 py-1 rounded-full bg-secondary/10 text-secondary">4.2k daily</span>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-surface-container-highest border border-outline-variant/10 flex flex-col gap-4 hover:border-primary/20 transition-colors cursor-pointer"
+           onclick="Modal.open(()=>`<div class='p-6 min-w-[320px]'><p class='text-[10px] text-slate-500 mb-1'>SCREEN_5</p><h3 class='font-headline text-xl mb-3 text-primary'>Teacher Panel</h3><p class='text-sm text-slate-400 leading-relaxed'>Full analytics dashboard for educators. Track student progress, upload content, manage live sessions, and distribute token rewards.</p><div class='mt-4 space-y-2 text-xs'><div class='flex justify-between'><span class='text-slate-500'>Active teachers</span><span class='text-secondary font-bold'>213</span></div><div class='flex justify-between'><span class='text-slate-500'>Uploads today</span><span class='text-secondary font-bold'>38</span></div><div class='flex justify-between'><span class='text-slate-500'>Avg. response</span><span class='text-secondary font-bold'>12m</span></div></div><button onclick='Modal.close()' class='mt-4 w-full py-2 bg-primary/10 text-primary rounded-xl text-sm font-bold'>Close</button></div>`)">
+        <span class="text-[10px] font-bold text-slate-500">ID: SCREEN_5</span>
+        <h5 class="font-['Syne'] font-bold">Teacher Panel</h5>
+        <div class="w-full aspect-video rounded-xl bg-surface-dim overflow-hidden relative group">
+          <div class="w-full h-full bg-gradient-to-br from-primary-container/20 to-surface-container-high flex items-center justify-center">
+            <span class="material-symbols-outlined text-4xl text-primary-container/60" style="font-variation-settings:'FILL' 1">co_present</span>
+          </div>
+          <div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span class="material-symbols-outlined text-white">open_in_new</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <span class="text-[9px] px-2 py-1 rounded-full bg-primary/10 text-primary">213 teachers</span>
+          <span class="text-[9px] px-2 py-1 rounded-full bg-secondary/10 text-secondary">38 uploads/day</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page content -->
+
+  <!-- Footer -->
+  <footer class="border-t border-outline-variant/10 py-6 px-8 flex justify-between items-center text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-0">
+    <div id="footer-stats" class="flex gap-8"></div>
+    <div class="flex items-center gap-2">
+      <div class="w-2 h-2 bg-secondary rounded-full animate-pulse"></div>
+      <span>PeerPulse Cloud Core Online</span>
+    </div>
+  </footer>
+
+</main><!-- /main -->
+
+<!-- FAB -->
+<div class="fixed bottom-8 right-8 z-50">
+  <button onclick="Modal.open(()=>`<div class='p-6 min-w-[320px]'><h3 class='font-headline text-xl mb-4 text-primary'>Share Architecture</h3><div class='space-y-3'><button onclick='navigator.clipboard.writeText(window.location.href);Toast.show(&quot;Link copied!&quot;,&quot;success&quot;)' class='w-full py-2.5 bg-surface-container-high rounded-xl text-sm flex items-center justify-center gap-2 hover:bg-surface-container-highest'><span class=&quot;material-symbols-outlined text-sm&quot;>link</span>Copy Link</button><button onclick='Toast.show(&quot;Export started...&quot;,&quot;info&quot;)' class='w-full py-2.5 bg-surface-container-high rounded-xl text-sm flex items-center justify-center gap-2 hover:bg-surface-container-highest'><span class=&quot;material-symbols-outlined text-sm&quot;>download</span>Export as PNG</button><button onclick='window.print()' class='w-full py-2.5 bg-surface-container-high rounded-xl text-sm flex items-center justify-center gap-2 hover:bg-surface-container-highest'><span class=&quot;material-symbols-outlined text-sm&quot;>print</span>Print Blueprint</button></div><button onclick='Modal.close()' class='mt-4 w-full py-2 text-slate-500 text-sm'>Cancel</button></div>`)"
+    class="w-14 h-14 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-transform digital-aura-glow">
+    <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">share</span>
+  </button>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 z-[500] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+<!-- MODAL -->
+<div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this)Modal.close()">
+  <div id="modal-body" class="modal-box bg-surface-container border border-outline-variant/20 rounded-2xl shadow-2xl font-body text-on-surface max-w-lg w-full mx-4"></div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
